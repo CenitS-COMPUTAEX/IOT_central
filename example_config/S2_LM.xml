@@ -1,0 +1,117 @@
+<!--
+### IOT_central configuration file ###
+This file can be used to set which actions will be performed when launching the main script.
+-->
+<Config>
+	<Devices>
+		<Device>
+			<ID>Main</ID>
+			<IP></IP>
+			<Port></Port>
+			<Username></Username>
+			<Password></Password>
+			<PKeyFile></PKeyFile>
+		</Device>
+		<Device>
+			<ID>Router</ID>
+			<IP></IP>
+			<Port></Port>
+			<Username></Username>
+			<Password></Password>
+			<PKeyFile></PKeyFile>
+		</Device>
+		<Device>
+			<ID>End device 1</ID>
+			<IP></IP>
+			<Port></Port>
+			<Username></Username>
+			<Password></Password>
+			<PKeyFile></PKeyFile>
+		</Device>
+		<Device>
+			<ID>End device 2</ID>
+			<IP></IP>
+			<Port></Port>
+			<Username></Username>
+			<Password></Password>
+			<PKeyFile></PKeyFile>
+		</Device>
+		<Device>
+			<ID>End device 3</ID>
+			<IP></IP>
+			<Port></Port>
+			<Username></Username>
+			<Password></Password>
+			<PKeyFile></PKeyFile>
+		</Device>
+	</Devices>
+	<Actions>
+		<Action>
+			<Name>Main loop</Name>
+			<ExecutionType>RemoteBackground</ExecutionType>
+			<RemoteDevice>Main</RemoteDevice>
+			<Cmd>python3 code/main_loop.py -a -l -b 300 -s 1515944703 --devices 1,2,3 --duration 60 --delay 3,1 --min-delay 60 --attacks 4 --attack-duration 2,0.5 --min-attack-duration 10 --multi-chance 0 --short-chance 20 --short-duration 15</Cmd>
+			<Cwd>IOT_pi</Cwd>
+			<Log>true</Log>
+		</Action>
+		<Action>
+			<Name>Model loop</Name>
+			<ExecutionType>RemoteBackground</ExecutionType>
+			<RemoteDevice>Main</RemoteDevice>
+			<Cmd>python3 IOT/main_run_model_continuous.py -v -f 100 -i 1 ../IOT_pi/data/data-channel-1/buffer.csv -i 2 ../IOT_pi/data/data-channel-2/buffer.csv -i 3 ../IOT_pi/data/data-channel-3/buffer.csv out/rf-5-60 5 alert</Cmd>
+			<Cwd>IOT</Cwd>
+			<Log>true</Log>
+		</Action>
+		<Action>
+			<Name>Alert server</Name>
+			<ExecutionType>Local</ExecutionType>
+			<Cmd>../.venv-iot/Scripts/python.exe code/main_run_server.py -d out/S2_LM -b --duration 60</Cmd>
+			<Cwd>../IOT_server</Cwd>
+			<Log>true</Log>
+		</Action>
+		<Action>
+			<Name>Router</Name>
+			<ExecutionType>RemoteBackground</ExecutionType>
+			<RemoteDevice>Router</RemoteDevice>
+			<Cmd>tcpdump -i eth0.1 --immediate-mode -U -B 16384 -w dump -C 150 -W 2 tcp</Cmd>
+			<Cwd></Cwd>
+			<Log>false</Log>
+			<RemoteBackgroundUpdate>false</RemoteBackgroundUpdate>
+			<SimplifiedPs>true</SimplifiedPs>
+		</Action>
+		<Action>
+			<Name>IOT_dummy (server)</Name>
+			<ExecutionType>Local</ExecutionType>
+			<Cmd>../.venv-iot/Scripts/python.exe code/main.py server --duration 60</Cmd>
+			<Cwd>../IOT_dummy</Cwd>
+			<Log>true</Log>
+		</Action>
+		<Action>
+			<Name>IOT_dummy (client, sensor)</Name>
+			<ExecutionType>RemoteBackground</ExecutionType>
+			<RemoteDevice>Sensor</RemoteDevice>
+			<Cmd>python code/main.py client --duration 60</Cmd>
+			<Cwd>IOT_dummy</Cwd>
+			<Log>true</Log>
+		</Action>
+		<Action>
+			<Name>IOT_dummy (client, video)</Name>
+			<ExecutionType>RemoteBackground</ExecutionType>
+			<RemoteDevice>Video</RemoteDevice>
+			<Cmd>python code/main.py client --duration 60</Cmd>
+			<Cwd>IOT_dummy</Cwd>
+			<Log>true</Log>
+		</Action>
+		<Action>
+			<Name>IOT_dummy (client, idle)</Name>
+			<ExecutionType>RemoteBackground</ExecutionType>
+			<RemoteDevice>Idle</RemoteDevice>
+			<Cmd>python code/main.py client --duration 60</Cmd>
+			<Cwd>IOT_dummy</Cwd>
+			<Log>true</Log>
+		</Action>
+	</Actions>
+	<RemoteBackgroundUpdateDelay>15</RemoteBackgroundUpdateDelay>
+	<LogFolder>log</LogFolder>
+	<StopTimeout>30</StopTimeout>
+</Config>

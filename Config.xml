@@ -1,0 +1,66 @@
+<!--
+### IOT_central configuration file ###
+This file can be used to set which actions will be performed when launching the main script.
+-->
+<Config>
+	<!-- List of remote devices where actions will be performed -->
+	<Devices>
+		<Device>
+			<!-- Device ID. Must be unique. -->
+			<ID>test device</ID>
+			<!-- Device IP -->
+			<IP>1.2.3.4</IP>
+			<!-- Device port (22 if left blank) -->
+			<Port></Port>
+			<!-- Device login username -->
+			<Username>test</Username>
+			<!-- Device login password. Not necessary if PKeyFile has been set. -->
+			<Password>test</Password>
+			<!-- Path to a file containing a public key to use for device authentication. Not necessasry if Password has been set. -->
+			<PKeyFile></PKeyFile>
+		</Device>
+	</Devices>
+	<!-- List of actions to perform. They will be run concurrently, each one on a separate thread. -->
+	<Actions>
+		<Action>
+			<!-- Name used to identify the action -->
+			<Name>test</Name>
+			<!-- Controls how the action will be performed. Possible values are:
+				- Local: A local python script will be run.
+				- Remote: A command will be run on a remote device. The terminal will be kept open.
+					Advantage: Output will be available in real time
+					Disadvantage: If the connection to the device is lost, the remote program will be terminated.
+				- RemoteBackground: A command will be run on the background on a remote device (using nohup). The terminal will be closed after
+				the command is launched.
+					Advantage: If the connection is lost, the program will continue running.
+					Disadvantages:
+						- Output will only be updated every X seconds (can be set on the RemoteBackgroundUpdateDelay config option)
+						- If the main program is terminated abruptly, the remote background process will keep running and will require
+						manual termination.
+						- Exit code will not be available, so remote errors will not be caught. -->
+			<ExecutionType>Remote</ExecutionType>
+			<!-- ID of the remote device where this action will be run. Can be omitted if the action type is "Local". -->
+			<RemoteDevice>test device</RemoteDevice>
+			<!-- Command to run on the device -->
+			<Cmd>ls</Cmd>
+			<!-- Directory where the command will be run -->
+			<Cwd></Cwd>
+			<!-- True to log the stdout output of the run program to a file -->
+			<Log>true</Log>
+			<!-- If the type of the action is RemoteBackground and this value is true, the program will periodically check if it's finished.
+			If set to false, those checks won't happen, and the status of the action will only be updated when the user runs the "status" command.
+			If the value is missing, it defaults to true. -->
+			<RemoteBackgroundUpdate>true</RemoteBackgroundUpdate>
+			<!-- If the type of the action is RemoteBackground but the "ps" utility installed on the remote system does not support arguments,
+			this value must be present and set to true. It can be omitted otherwise. -->
+			<SimplifiedPs>false</SimplifiedPs>
+		</Action>
+	</Actions>
+	<!-- Program output and status for actions of type RemoteBackground will only be updated every this many seconds -->
+	<RemoteBackgroundUpdateDelay>15</RemoteBackgroundUpdateDelay>
+	<!-- Path to the folder where output logs will be placed -->
+	<LogFolder>log</LogFolder>
+	<!-- Maximum amount of seconds to wait each action to end when running the stop command. If an action takes longer than this time to finish,
+	it will be terminated.-->
+	<StopTimeout>30</StopTimeout>
+</Config>
